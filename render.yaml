@@ -9,11 +9,15 @@ services:
     region: oregon
     envVars:
       - key: SPRING_DATASOURCE_URL
-        fromDatabase:
-          name: bbps-db
-          property: connectionString
+        value: jdbc:postgresql://db.hukbxiozldyxycrraadc.supabase.co:5432/postgres?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        value: postgres
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
         value: update
+      - key: APP_SEED_DEMO_DATA
+        value: false
 
   # 2. React + Vite Frontend Static Site
   - type: web

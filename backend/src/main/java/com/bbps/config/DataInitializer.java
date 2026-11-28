@@ -2,6 +2,7 @@ package com.bbps.config;
 
 import com.bbps.model.*;
 import com.bbps.repository.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +31,7 @@ public class DataInitializer implements CommandLineRunner {
     private final StudentFeeRecordRepository feeRepository;
     private final PackTomorrowReminderRepository reminderRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final boolean seedDemoData;
 
     public DataInitializer(UserRepository userRepository,
                            AttendanceRepository attendanceRepository,
@@ -47,7 +49,8 @@ public class DataInitializer implements CommandLineRunner {
                            StudentLeaveRequestRepository studentLeaveRepository,
                            StudentFeeRecordRepository feeRepository,
                            PackTomorrowReminderRepository reminderRepository,
-                           JdbcTemplate jdbcTemplate) {
+                           JdbcTemplate jdbcTemplate,
+                           @Value("${app.seed-demo-data:true}") boolean seedDemoData) {
         this.userRepository = userRepository;
         this.attendanceRepository = attendanceRepository;
         this.auditRepository = auditRepository;
@@ -65,10 +68,15 @@ public class DataInitializer implements CommandLineRunner {
         this.feeRepository = feeRepository;
         this.reminderRepository = reminderRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.seedDemoData = seedDemoData;
     }
 
     @Override
     public void run(String... args) {
+        if (!seedDemoData) {
+            return;
+        }
+
         dropRoleCheckConstraintIfExists();
 
         String defaultPw = passwordEncoder.encode("admin123");

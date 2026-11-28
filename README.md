@@ -71,6 +71,28 @@ Production-ready, responsive, mobile-first web application designed for school s
 
 ---
 
+## Supabase PostgreSQL Setup
+
+The backend connects to Supabase as a standard PostgreSQL database; the schema is created and updated by Hibernate on startup.
+
+1. In Supabase, open **Connect** and use the project's direct connection details.
+2. Set the backend environment:
+
+   ```text
+   SPRING_DATASOURCE_URL=jdbc:postgresql://db.hukbxiozldyxycrraadc.supabase.co:5432/postgres?sslmode=require
+   SPRING_DATASOURCE_USERNAME=postgres
+   SPRING_DATASOURCE_PASSWORD=<your Supabase database password>
+   APP_SEED_DEMO_DATA=false
+   ```
+
+   In Render, set the password as a secret environment variable on the backend service. Do not commit it to the repository or send it in chat.
+3. Restart/redeploy the backend. Hibernate creates or updates the tables. The demo-data initializer is disabled above so default demo accounts are not added to a production database.
+
+For local development, `APP_SEED_DEMO_DATA` defaults to `true` to preserve the built-in demo data.
+If the direct host is unreachable from the backend's network, use the Supabase Session pooler connection details instead, keeping `sslmode=require`.
+
+---
+
 ## 🛠️ How to Run / Restart
 
 ### Backend (Spring Boot + Java 21)
