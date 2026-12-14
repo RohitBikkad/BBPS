@@ -100,13 +100,107 @@ export const LoginPage: React.FC = () => {
 
         {/* Card */}
         <div className="mt-8 bg-white/95 backdrop-blur-xl py-8 px-6 sm:px-10 shadow-2xl rounded-3xl border border-white/20">
-          
+
           {error && (
             <div className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start space-x-2.5 text-xs text-rose-800 font-medium">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
+
+          {/* Quick Demo / Dummy Logins Section FIRST */}
+          <div className="mb-6 pb-5 border-b border-slate-100">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 text-center mb-3">
+              Fast 1-Click Demo Sign-In
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {/* Parent Demo Button */}
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin('parent1@bbps.edu', 'admin123')}
+                className="p-2.5 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-left transition-all group col-span-1 sm:col-span-2 flex items-center justify-between cursor-pointer disabled:opacity-60"
+              >
+                <div>
+                  <span className="block text-xs font-black text-purple-900">
+                    👨‍👩‍👧 Pre-Primary Parent
+                  </span>
+                  <span className="block text-[10px] text-purple-700 font-medium">
+                    Aarav's Dad • Nursery Butterflies (parent1@bbps.edu)
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold text-purple-600 px-2 py-0.5 rounded-md bg-white border border-purple-200 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                  1-Click Login ⚡
+                </span>
+              </button>
+
+              {/* Staff Demo Button */}
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin('staff1@bbps.edu', 'admin123')}
+                className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition-all cursor-pointer group disabled:opacity-60"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="block text-[11px] font-bold text-slate-800">
+                    👩‍🏫 Preschool Staff
+                  </span>
+                  <span className="text-[9px] font-bold text-slate-400 group-hover:text-emerald-700">1-Click ⚡</span>
+                </div>
+                <span className="block text-[10px] text-slate-500">
+                  staff1@bbps.edu
+                </span>
+              </button>
+
+              {/* Supervisor Demo Button */}
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin('supervisor1@bbps.edu', 'admin123')}
+                className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition-all cursor-pointer group disabled:opacity-60"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="block text-[11px] font-bold text-slate-800">
+                    🧭 Supervisor
+                  </span>
+                  <span className="text-[9px] font-bold text-slate-400 group-hover:text-emerald-700">1-Click ⚡</span>
+                </div>
+                <span className="block text-[10px] text-slate-500">
+                  supervisor1@bbps.edu
+                </span>
+              </button>
+
+              {/* Principal Demo Button */}
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin('principal@bbps.edu', 'admin123')}
+                className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition-all cursor-pointer group col-span-1 sm:col-span-2 flex items-center justify-between disabled:opacity-60"
+              >
+                <div>
+                  <span className="block text-xs font-bold text-emerald-950">
+                    🏫 Principal / Admin
+                  </span>
+                  <span className="block text-[10px] text-emerald-700 font-medium">
+                    Dr. Ananya Sharma (principal@bbps.edu)
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold text-emerald-700 px-2 py-0.5 rounded-md bg-white border border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                  1-Click Login ⚡
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="relative mb-5">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-[11px] font-bold uppercase tracking-wider">
+              <span className="bg-white px-3 text-slate-400">Or Sign In With Credentials</span>
+            </div>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             
@@ -173,71 +267,6 @@ export const LoginPage: React.FC = () => {
             )}
 
           </form>
-
-          {/* Quick Demo Logins Section */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 text-center mb-3">
-              Fast 1-Click Demo Sign-In
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {/* Parent Demo Button */}
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => handleDemoLogin('parent1@bbps.edu', 'admin123')}
-                className="p-2.5 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-left transition-all group col-span-1 sm:col-span-2 flex items-center justify-between cursor-pointer disabled:opacity-60"
-              >
-                <div>
-                  <span className="block text-xs font-black text-purple-900">
-                    👨‍👩‍👧 Pre-Primary Parent
-                  </span>
-                  <span className="block text-[10px] text-purple-700 font-medium">
-                    Aarav's Dad • Nursery Butterflies (parent1@bbps.edu)
-                  </span>
-                </div>
-                <span className="text-[10px] font-bold text-purple-600 px-2 py-0.5 rounded-md bg-white border border-purple-200 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                  1-Click Login ⚡
-                </span>
-              </button>
-
-              {/* Staff Demo Button */}
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => handleDemoLogin('staff1@bbps.edu', 'admin123')}
-                className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition-all cursor-pointer group disabled:opacity-60"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="block text-[11px] font-bold text-slate-800">
-                    👩‍🏫 Preschool Staff
-                  </span>
-                  <span className="text-[9px] font-bold text-slate-400 group-hover:text-emerald-700">1-Click ⚡</span>
-                </div>
-                <span className="block text-[10px] text-slate-500">
-                  staff1@bbps.edu
-                </span>
-              </button>
-
-              {/* Principal Demo Button */}
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => handleDemoLogin('principal@bbps.edu', 'admin123')}
-                className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition-all cursor-pointer group disabled:opacity-60"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="block text-[11px] font-bold text-slate-800">
-                    🏫 Principal / Admin
-                  </span>
-                  <span className="text-[9px] font-bold text-slate-400 group-hover:text-emerald-700">1-Click ⚡</span>
-                </div>
-                <span className="block text-[10px] text-slate-500">
-                  principal@bbps.edu
-                </span>
-              </button>
-            </div>
-          </div>
 
         </div>
 

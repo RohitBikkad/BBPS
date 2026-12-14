@@ -2,6 +2,8 @@ package com.bbps.config;
 
 import com.bbps.model.*;
 import com.bbps.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +15,8 @@ import java.time.LocalDateTime;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
     private final UserRepository userRepository;
     private final AttendanceRepository attendanceRepository;
@@ -73,7 +77,13 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        long existingUsers = userRepository.count();
+        long existingStudents = studentRepository.count();
+        log.info("DataInitializer check: seedDemoData={}, existingUsers={}, existingStudents={}",
+                seedDemoData, existingUsers, existingStudents);
+
         if (!seedDemoData) {
+            log.info("Demo data seeding disabled (app.seed-demo-data=false)");
             return;
         }
 
@@ -81,12 +91,14 @@ public class DataInitializer implements CommandLineRunner {
 
         String defaultPw = passwordEncoder.encode("admin123");
 
-        if (userRepository.count() == 0) {
+        if (existingUsers == 0) {
             seedStaffUsers(defaultPw);
+            log.info("Seeded default staff, supervisor, and principal demo accounts");
         }
 
-        if (studentRepository.count() == 0) {
+        if (existingStudents == 0) {
             seedStudentAndParentData(defaultPw);
+            log.info("Seeded default pre-primary student and parent demo accounts");
         }
     }
 
