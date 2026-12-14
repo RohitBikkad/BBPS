@@ -89,7 +89,8 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     }
 
     private boolean isHealthCheck(String path) {
-        return "/actuator/health".equals(path)
+        return "/".equals(path)
+                || "/actuator/health".equals(path)
                 || path.startsWith("/actuator/health/")
                 || "/api/auth/ping".equals(path);
     }
