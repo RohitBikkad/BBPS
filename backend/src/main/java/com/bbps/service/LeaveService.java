@@ -7,6 +7,8 @@ import com.bbps.model.*;
 import com.bbps.repository.AttendanceRepository;
 import com.bbps.repository.LeaveRequestRepository;
 import com.bbps.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class LeaveService {
+
+    private static final Logger log = LoggerFactory.getLogger(LeaveService.class);
 
     private final LeaveRequestRepository leaveRepository;
     private final UserRepository userRepository;
@@ -116,6 +120,8 @@ public class LeaveService {
         leave.setFinalStatus(LeaveStatus.PENDING);
 
         LeaveRequest saved = leaveRepository.save(leave);
+        log.info("Leave applied: leaveId={}, employeeId={}, type={}, startDate={}, endDate={}, totalDays={}, paidDays={}, unpaidDays={}",
+                saved.getId(), employeeId, request.getLeaveType(), request.getStartDate(), request.getEndDate(), totalDays, paidDays, unpaidDays);
 
         // Notify Supervisor if exists, and notify Staff
         if (staff.getSupervisorEmployeeId() != null) {
@@ -165,6 +171,8 @@ public class LeaveService {
         }
 
         LeaveRequest updated = leaveRepository.save(leave);
+        log.info("Leave supervisor review: leaveId={}, employeeId={}, action={}, supervisorId={}",
+                updated.getId(), staff.getEmployeeId(), isApprove ? "APPROVED" : "REJECTED", supervisorEmployeeId);
 
         // Notify staff of supervisor action
         notificationService.createNotification(
@@ -254,6 +262,8 @@ public class LeaveService {
         }
 
         LeaveRequest updated = leaveRepository.save(leave);
+        log.info("Leave principal decision: leaveId={}, employeeId={}, decision={}, principalId={}, remainingBalance={}",
+                updated.getId(), staff.getEmployeeId(), updated.getFinalStatus(), principalEmployeeId, staff.getPaidLeaveBalance());
         return mapToDto(updated, staff);
     }
 
@@ -274,6 +284,7 @@ public class LeaveService {
 
         leave.setFinalStatus(LeaveStatus.CANCELLED);
         LeaveRequest updated = leaveRepository.save(leave);
+        log.info("Leave cancelled: leaveId={}, employeeId={}", leaveId, employeeId);
 
         notificationService.createNotification(
                 employeeId,

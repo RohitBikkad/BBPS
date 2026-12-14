@@ -106,3 +106,23 @@ run-backend.bat
 cd E:\BBPS\frontend
 run-npm.bat run dev
 ```
+
+---
+
+## 📊 Centralized Logging & Grafana (Docker Compose)
+
+The `docker-compose.yml` stack includes **Grafana**, **Loki**, and **Grafana Alloy** to collect and visualize structured logs from `backend`, `frontend` (Nginx), and `postgres`:
+
+- **Grafana UI**: [http://localhost:3001](http://localhost:3001) (Default login: `admin` / `bbps_grafana_2026`, configurable via `GRAFANA_ADMIN_USER` & `GRAFANA_ADMIN_PASSWORD`)
+- **Loki API**: [http://localhost:3100](http://localhost:3100)
+- **Pre-provisioned Dashboard**: `BBPS -> BBPS Application & HTTP Logs`
+
+Start the full stack:
+```bash
+docker compose up -d --build
+```
+
+Useful LogQL queries in Grafana **Explore**:
+- Backend errors: `{service="backend", level="ERROR"}`
+- Trace a request across Nginx and Spring Boot: `{service=~"backend|frontend"} | json | requestId="<id>"`
+- Activity for a specific employee: `{service="backend"} | json | userId="EMP001"`

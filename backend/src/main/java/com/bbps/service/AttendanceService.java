@@ -8,6 +8,8 @@ import com.bbps.repository.AttendanceAuditRepository;
 import com.bbps.repository.AttendanceRepository;
 import com.bbps.repository.LeaveRequestRepository;
 import com.bbps.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class AttendanceService {
+
+    private static final Logger log = LoggerFactory.getLogger(AttendanceService.class);
 
     private final AttendanceRepository attendanceRepository;
     private final AttendanceAuditRepository auditRepository;
@@ -76,6 +80,7 @@ public class AttendanceService {
         attendance.setFinalStatus(FinalAttendanceStatus.PENDING);
 
         Attendance saved = attendanceRepository.save(attendance);
+        log.info("Attendance marked: employeeId={}, date={}, markedStatus={}", employeeId, date, request.getMarkedStatus());
 
         // Notify staff
         notificationService.createNotification(
@@ -237,6 +242,8 @@ public class AttendanceService {
         }
 
         Attendance saved = attendanceRepository.save(attendance);
+        log.info("Attendance approved: attendanceId={}, employeeId={}, date={}, finalStatus={}, approvedBy={}",
+                saved.getId(), saved.getEmployeeId(), saved.getAttendanceDate(), saved.getFinalStatus(), principalEmployeeId);
 
         // Notify staff of Principal approval
         notificationService.createNotification(
@@ -283,6 +290,7 @@ public class AttendanceService {
         }
 
         attendanceRepository.saveAll(pendingList);
+        log.info("Bulk attendance approved: date={}, count={}, approvedBy={}", date, pendingList.size(), principalEmployeeId);
         return pendingList.size();
     }
 
@@ -315,6 +323,8 @@ public class AttendanceService {
                 request.getReason()
         );
         auditRepository.save(audit);
+        log.info("Attendance corrected: attendanceId={}, employeeId={}, date={}, from={}, to={}, changedBy={}",
+                attendance.getId(), attendance.getEmployeeId(), attendance.getAttendanceDate(), previousStatus, newStatus, principalEmployeeId);
 
         // Notify staff of correction
         notificationService.createNotification(

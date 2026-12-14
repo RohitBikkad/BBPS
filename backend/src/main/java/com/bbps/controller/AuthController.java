@@ -10,6 +10,9 @@ import com.bbps.model.User;
 import com.bbps.repository.UserRepository;
 import com.bbps.security.JwtTokenProvider;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,6 +29,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
@@ -55,13 +60,18 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest request) {
         String identifier = request.getUsername() != null ? request.getUsername().trim() : "";
         User user = userRepository.findByEmployeeIdOrEmail(identifier, identifier)
-                .orElseThrow(() -> new BadRequestException("Invalid credentials"));
+                .orElseThrow(() -> {
+                    log.warn("Login failed: unknown identifier '{}'", identifier);
+                    return new BadRequestException("Invalid credentials");
+                });
 
         if (user.getStatus() != AccountStatus.ACTIVE) {
+            log.warn("Login blocked for employeeId={} with status={}", user.getEmployeeId(), user.getStatus());
             throw new BadRequestException("Your account is currently " + user.getStatus() + ". Please contact administrator.");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            log.warn("Login failed: invalid password for employeeId={}", user.getEmployeeId());
             throw new BadRequestException("Invalid credentials");
         }
 
@@ -75,6 +85,8 @@ public class AuthController {
                 user.getEmployeeId(), null, authorities
         );
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        MDC.put("userId", user.getEmployeeId());
+        log.info("User login succeeded: employeeId={}, role={}", user.getEmployeeId(), user.getRole());
 
         AuthResponse response = new AuthResponse(
                 jwt,
@@ -125,6 +137,7 @@ public class AuthController {
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+        log.info("Password reset completed for employeeId={}", user.getEmployeeId());
 
         return ResponseEntity.ok(Map.of("message", "Password has been successfully updated. Please login with your new password."));
     }
