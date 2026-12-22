@@ -2,7 +2,8 @@ package com.bbps.controller;
 
 import com.bbps.dto.AuthRequest;
 import com.bbps.dto.AuthResponse;
-import com.bbps.dto.ForgotPasswordRequest;
+import com.bbps.dto.ChangePasswordRequest;
+import com.bbps.dto.ProfileUpdateRequest;
 import com.bbps.exception.BadRequestException;
 import com.bbps.exception.ResourceNotFoundException;
 import com.bbps.model.AccountStatus;
@@ -98,6 +99,8 @@ public class AuthController {
                 user.getStatus(),
                 user.getDepartment(),
                 user.getDesignation(),
+                user.getMobileNumber(),
+                user.getJoiningDate(),
                 user.getSupervisorEmployeeId(),
                 user.getPaidLeaveBalance()
         );
@@ -107,14 +110,45 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<AuthResponse> getCurrentUser(Authentication authentication) {
-        if (authentication == null) {
+        return ResponseEntity.ok(toAuthResponse(getAuthenticatedUser(authentication), null));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<AuthResponse> updateCurrentUser(Authentication authentication,
+                                                          @Valid @RequestBody ProfileUpdateRequest request) {
+        User user = getAuthenticatedUser(authentication);
+        user.setFullName(request.getFullName().trim());
+        String mobileNumber = request.getMobileNumber();
+        user.setMobileNumber(mobileNumber == null || mobileNumber.isBlank() ? null : mobileNumber.trim());
+        return ResponseEntity.ok(toAuthResponse(userRepository.save(user), null));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<Map<String, String>> changePassword(Authentication authentication,
+                                                              @Valid @RequestBody ChangePasswordRequest request) {
+        User user = getAuthenticatedUser(authentication);
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+        log.info("Password changed by user employeeId={}", user.getEmployeeId());
+        return ResponseEntity.ok(Map.of("message", "Password changed successfully."));
+    }
+
+    private User getAuthenticatedUser(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
             throw new BadRequestException("Not authenticated");
         }
-        User user = userRepository.findByEmployeeId(authentication.getName())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + authentication.getName()));
+        String employeeId = authentication.getName();
+        return userRepository.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + employeeId));
+    }
 
-        AuthResponse response = new AuthResponse(
-                null,
+    private AuthResponse toAuthResponse(User user, String token) {
+        return new AuthResponse(
+                token,
                 user.getId(),
                 user.getEmployeeId(),
                 user.getFullName(),
@@ -123,22 +157,10 @@ public class AuthController {
                 user.getStatus(),
                 user.getDepartment(),
                 user.getDesignation(),
+                user.getMobileNumber(),
+                user.getJoiningDate(),
                 user.getSupervisorEmployeeId(),
                 user.getPaidLeaveBalance()
         );
-
-        return ResponseEntity.ok(response);
-    }
-
-    @PostMapping("/forgot-password")
-    public ResponseEntity<Map<String, String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        User user = userRepository.findByEmployeeIdOrEmail(request.getIdentifier(), request.getIdentifier())
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with identifier: " + request.getIdentifier()));
-
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
-        log.info("Password reset completed for employeeId={}", user.getEmployeeId());
-
-        return ResponseEntity.ok(Map.of("message", "Password has been successfully updated. Please login with your new password."));
     }
 }
