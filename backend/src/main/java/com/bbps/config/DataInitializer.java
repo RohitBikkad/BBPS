@@ -96,6 +96,8 @@ public class DataInitializer implements CommandLineRunner {
             log.info("Seeded default staff, supervisor, and principal demo accounts");
         }
 
+        seedAdditionalSchoolStaff(defaultPw);
+
         if (existingStudents == 0) {
             seedStudentAndParentData(defaultPw);
             log.info("Seeded default pre-primary student and parent demo accounts");
@@ -361,6 +363,47 @@ public class DataInitializer implements CommandLineRunner {
         notificationRepository.save(new Notification("EMP004", "Attendance Submitted", "Your attendance for today has been recorded. Waiting for Principal approval.", "ATTENDANCE"));
         notificationRepository.save(new Notification("EMP002", "Pending Leave Application", "Pooja Malhotra applied for 2 days Casual Leave.", "LEAVE"));
         notificationRepository.save(new Notification("EMP001", "Daily Attendance Ready", "Staff attendance for today is waiting for your verification.", "ATTENDANCE"));
+    }
+
+    private void seedAdditionalSchoolStaff(String defaultPw) {
+        seedUserIfAbsent("EMP008", "Anuradha Jadhavar", "anuradhajadhavar27@gmail.com", "8208015199",
+                "Administration", "Principal", Role.ROLE_PRINCIPAL, null, defaultPw);
+        seedUserIfAbsent("EMP009", "Mrs. Jasmin Inamdar", "jasmininamdar0786@gmail.com", "8767288898",
+                "Pre-Primary", "Co-ordinator", Role.ROLE_SUPERVISOR, null, defaultPw);
+        seedUserIfAbsent("EMP010", "Mrs. Kirti Chavan", "kirticos@gmail.com", "7447719008",
+                "Pre-Primary", "Teacher (Sr. KG class)", Role.ROLE_STAFF, "EMP009", defaultPw);
+        seedUserIfAbsent("EMP011", "Mrs. Adhika Badole", "adhikabadole1993@gmail.com", "8550951144",
+                "Pre-Primary", "Teacher (Jr. KG class)", Role.ROLE_STAFF, "EMP009", defaultPw);
+        seedUserIfAbsent("EMP012", "Mrs. Vidhya Kulkarni", "vidyakulkarni1020@gmail.com", "9561294039",
+                "Pre-Primary", "Teacher (Jr. KG class)", Role.ROLE_STAFF, "EMP009", defaultPw);
+        seedUserIfAbsent("EMP013", "Mrs. Asha Bhale", "ashabhale8777@gmail.com", "8626050477",
+                "Pre-Primary", "Teacher (Sr. KG)", Role.ROLE_STAFF, "EMP009", defaultPw);
+        seedUserIfAbsent("EMP014", "Mrs. Pallavi Pawar", "pawarweldingworks27@gmail.com", "8208438157",
+                "Pre-Primary", "Teacher (Nursery)", Role.ROLE_STAFF, "EMP009", defaultPw);
+        seedUserIfAbsent("EMP015", "Mrs. Kajal Wagh", "waghk0302@gmail.com", "9834934301",
+                "Pre-Primary", "Teacher (Nursery)", Role.ROLE_STAFF, "EMP009", defaultPw);
+    }
+
+    private void seedUserIfAbsent(String employeeId, String fullName, String email, String mobileNumber,
+                                  String department, String designation, Role role, String supervisorEmployeeId,
+                                  String password) {
+        if (userRepository.existsByEmployeeId(employeeId) || userRepository.existsByEmail(email)) {
+            return;
+        }
+
+        User user = new User();
+        user.setEmployeeId(employeeId);
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPassword(password);
+        user.setMobileNumber(mobileNumber);
+        user.setDepartment(department);
+        user.setDesignation(designation);
+        user.setSupervisorEmployeeId(supervisorEmployeeId);
+        user.setRole(role);
+        user.setStatus(AccountStatus.ACTIVE);
+        user.setPaidLeaveBalance(8);
+        userRepository.save(user);
     }
 
     private void createApprovedAttendance(String employeeId, LocalDate date, MarkedStatus marked,
