@@ -51,6 +51,9 @@ public class StaffService {
 
     @Transactional
     public StaffDto createStaff(StaffDto dto) {
+        if (dto.getPassword() == null || dto.getPassword().isBlank() || dto.getPassword().length() < 6) {
+            throw new BadRequestException("An initial password of at least 6 characters is required");
+        }
         if (userRepository.existsByEmployeeId(dto.getEmployeeId())) {
             throw new BadRequestException("Employee ID already exists: " + dto.getEmployeeId());
         }
@@ -62,7 +65,7 @@ public class StaffService {
         user.setEmployeeId(dto.getEmployeeId());
         user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
-        user.setPassword(passwordEncoder.encode(dto.getPassword() != null && !dto.getPassword().isBlank() ? dto.getPassword() : "School@123"));
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setMobileNumber(dto.getMobileNumber());
         user.setDepartment(dto.getDepartment());
         user.setDesignation(dto.getDesignation());

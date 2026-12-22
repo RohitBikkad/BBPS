@@ -60,7 +60,7 @@ These shared demo accounts are for local development only. Demo data seeding is 
 | **Staff Member** | Neha Kapoor (English Teacher & Mother Teacher) | `EMP006` / `staff3@bbps.edu` | `admin123` |
 | **Staff Member** | Vikram Mehta (PGT Mathematics) | `EMP007` / `staff4@bbps.edu` | `admin123` |
 
-> 💡 **Tip:** The login screen includes a **"Fast Demo Sign-In"** button for each role (including 1-click **Pre-Primary Parent** sign-in), allowing instant access without manual typing. Teachers also have access to the **🧸 Pre-Primary Care Desk** to publish live meal, mood, and photo updates in under 30 seconds.
+> 💡 **Tip:** In local development, the login screen shows **"Fast Demo Sign-In"** buttons for each role (including 1-click **Pre-Primary Parent** sign-in). These controls are hidden in production. Teachers also have access to the **🧸 Pre-Primary Care Desk** to publish live meal, mood, and photo updates in under 30 seconds.
 
 ---
 

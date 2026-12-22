@@ -58,7 +58,7 @@ export const StaffManagementPage: React.FC = () => {
     setEmployeeId(`EMP00${staffList.length + 1}`);
     setFullName('');
     setEmail('');
-    setPassword('School@123');
+    setPassword('');
     setMobileNumber('+91 ');
     setDepartment('Science');
     setDesignation('Teacher');
@@ -450,7 +450,9 @@ export const StaffManagementPage: React.FC = () => {
                   <label className="block text-slate-700 font-bold mb-1">Initial Password</label>
                   <input
                     type="password"
-                    placeholder="Defaults to School@123"
+                    required
+                    minLength={6}
+                    placeholder="Enter a unique password (min 6 characters)"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full p-2.5 rounded-xl border border-slate-300"
