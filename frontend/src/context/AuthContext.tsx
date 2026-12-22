@@ -37,15 +37,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('bbps_user');
-    if (savedUser && token) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
-        console.error(e);
-      }
+    let active = true;
+    if (!token) {
+      setUser(null);
+      setIsLoading(false);
+      return;
     }
-    setIsLoading(false);
+
+    api.get<AuthResponse>('/auth/me')
+      .then((res) => {
+        if (active) setUser(toUser(res.data));
+      })
+      .catch(() => {
+        localStorage.removeItem('bbps_token');
+        if (active) {
+          setToken(null);
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   const login = async (username: string, password: string): Promise<AuthResponse> => {
@@ -55,7 +71,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const userObj = toUser(authData);
 
-    localStorage.setItem('bbps_user', JSON.stringify(userObj));
     setToken(authData.token);
     setUser(userObj);
     return authData;
@@ -73,7 +88,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.get<AuthResponse>('/auth/me');
       const authData = res.data;
       const userObj = toUser(authData);
-      localStorage.setItem('bbps_user', JSON.stringify(userObj));
       setUser(userObj);
     } catch (e) {
       console.error('Failed to refresh profile', e);
@@ -83,7 +97,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateProfile = async (profile: ProfileUpdate) => {
     const res = await api.put<AuthResponse>('/auth/me', profile);
     const userObj = toUser(res.data);
-    localStorage.setItem('bbps_user', JSON.stringify(userObj));
     setUser(userObj);
   };
 
