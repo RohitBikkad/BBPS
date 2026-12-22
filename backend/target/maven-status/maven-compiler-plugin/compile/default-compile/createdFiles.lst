@@ -1,14 +1,18 @@
-com/bbps/dto/GuestPickupPassRequest.class
 com/bbps/repository/StudentMomentRepository.class
+com/bbps/dto/GuestPickupPassRequest.class
 com/bbps/model/StudentFeeRecord.class
 com/bbps/model/StudentMoment.class
 com/bbps/repository/StudentFeeRecordRepository.class
 com/bbps/dto/StudentLeaveApplyRequest.class
+com/bbps/dto/ProfileUpdateRequest.class
 com/bbps/dto/QuickCareLogRequest.class
 com/bbps/model/StudentLeaveRequest.class
 com/bbps/model/AuthorizedPickup.class
 com/bbps/dto/ParentDashboardDto.class
+com/bbps/logging/RequestLoggingFilter.class
+com/bbps/controller/RootController.class
 com/bbps/repository/PackTomorrowReminderRepository.class
+com/bbps/dto/ChangePasswordRequest.class
 com/bbps/repository/StudentDailyCareLogRepository.class
 com/bbps/model/Student.class
 com/bbps/model/StudentDailyCareLog.class
@@ -18,6 +22,7 @@ com/bbps/model/PackTomorrowReminder.class
 com/bbps/repository/StudentLeaveRequestRepository.class
 com/bbps/model/DevelopmentalMilestone.class
 com/bbps/repository/AuthorizedPickupRepository.class
+com/bbps/security/VersionedUserDetails.class
 com/bbps/repository/StudentRepository.class
 com/bbps/controller/StudentPortalController.class
 com/bbps/service/StudentPortalService.class

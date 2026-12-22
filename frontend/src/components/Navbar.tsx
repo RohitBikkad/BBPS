@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { Bell, LogOut, User, School, CheckCircle2 } from 'lucide-react';
 import api from '../api/client';
 import { NotificationItem, Role } from '../types';
+import { ProfileModal } from './ProfileModal';
 
 interface NavbarProps {
   activeTab: string;
@@ -13,6 +14,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   const { user, role, logout } = useAuth();
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [showNotifications, setShowNotifications] = useState<boolean>(false);
+  const [showProfile, setShowProfile] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   const fetchUnread = async () => {
@@ -68,7 +70,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   const roleInfo = getRoleLabel(role);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <>
+    <header className="safe-area-header sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
@@ -293,6 +296,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 <div className="text-[10px] text-slate-500">{user?.employeeId} • {user?.department}</div>
               </div>
               <button
+                onClick={() => setShowProfile(true)}
+                title="My profile"
+                aria-label="My profile"
+                className="p-2 rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+              >
+                <User className="w-4 h-4" />
+              </button>
+              <button
                 onClick={logout}
                 title="Log out"
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
@@ -306,5 +317,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
         </div>
       </div>
     </header>
+    {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
+    </>
   );
 };

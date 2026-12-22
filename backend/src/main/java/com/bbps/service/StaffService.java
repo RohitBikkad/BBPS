@@ -51,6 +51,9 @@ public class StaffService {
 
     @Transactional
     public StaffDto createStaff(StaffDto dto) {
+        if (dto.getPassword() == null || dto.getPassword().isBlank() || dto.getPassword().length() < 6) {
+            throw new BadRequestException("An initial password of at least 6 characters is required");
+        }
         if (userRepository.existsByEmployeeId(dto.getEmployeeId())) {
             throw new BadRequestException("Employee ID already exists: " + dto.getEmployeeId());
         }
@@ -62,7 +65,7 @@ public class StaffService {
         user.setEmployeeId(dto.getEmployeeId());
         user.setFullName(dto.getFullName());
         user.setEmail(dto.getEmail());
-        user.setPassword(passwordEncoder.encode(dto.getPassword() != null && !dto.getPassword().isBlank() ? dto.getPassword() : "School@123"));
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setMobileNumber(dto.getMobileNumber());
         user.setDepartment(dto.getDepartment());
         user.setDesignation(dto.getDesignation());
@@ -100,6 +103,7 @@ public class StaffService {
         }
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
+            user.invalidateTokens();
         }
 
         User updated = userRepository.save(user);
@@ -127,6 +131,7 @@ public class StaffService {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
         user.setPassword(passwordEncoder.encode(newPassword));
+        user.invalidateTokens();
         userRepository.save(user);
     }
 

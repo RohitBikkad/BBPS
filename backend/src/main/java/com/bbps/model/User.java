@@ -53,6 +53,9 @@ public class User {
     @Column(name = "paid_leave_balance", nullable = false)
     private Integer paidLeaveBalance = 8;
 
+    @Column(name = "token_version")
+    private Integer tokenVersion = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -182,6 +185,18 @@ public class User {
 
     public void setPaidLeaveBalance(Integer paidLeaveBalance) {
         this.paidLeaveBalance = paidLeaveBalance;
+    }
+
+    public Integer getTokenVersion() {
+        return tokenVersion == null ? 0 : tokenVersion;
+    }
+
+    public void setTokenVersion(Integer tokenVersion) {
+        this.tokenVersion = tokenVersion;
+    }
+
+    public void invalidateTokens() {
+        this.tokenVersion = getTokenVersion() + 1;
     }
 
     public LocalDateTime getCreatedAt() {
