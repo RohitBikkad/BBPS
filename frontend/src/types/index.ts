@@ -1,5 +1,5 @@
 export type Role = 'ROLE_PRINCIPAL' | 'ROLE_SUPERVISOR' | 'ROLE_STAFF' | 'ROLE_PARENT';
-export type AccountStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+export type AccountStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'REMOVED';
 export type MarkedStatus = 'PRESENT' | 'ABSENT';
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type FinalAttendanceStatus = 'NOT_MARKED' | 'PENDING' | 'PRESENT' | 'ABSENT' | 'ON_LEAVE';

@@ -57,6 +57,13 @@ public class StaffController {
         return ResponseEntity.ok(staffService.toggleStatus(employeeId, status));
     }
 
+    @DeleteMapping("/{employeeId}")
+    @PreAuthorize("hasRole('PRINCIPAL')")
+    public ResponseEntity<Map<String, String>> removeStaff(@PathVariable String employeeId) {
+        staffService.removeStaff(employeeId);
+        return ResponseEntity.ok(Map.of("message", "Staff account removed and can be restored later."));
+    }
+
     @PatchMapping("/{employeeId}/assign-supervisor")
     @PreAuthorize("hasRole('PRINCIPAL')")
     public ResponseEntity<Map<String, String>> assignSupervisor(@PathVariable String employeeId, @RequestParam String supervisorEmployeeId) {

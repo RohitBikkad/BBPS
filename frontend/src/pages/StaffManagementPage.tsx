@@ -3,7 +3,7 @@ import { User, Role, AccountStatus } from '../types';
 import api from '../api/client';
 import {
   Users, UserPlus, Search, Edit2, ShieldAlert, CheckCircle2,
-  XCircle, Key, RefreshCw, ChevronRight, Lock, Sparkles
+  XCircle, Key, RefreshCw, ChevronRight, Lock, Sparkles, Trash2
 } from 'lucide-react';
 
 export const StaffManagementPage: React.FC = () => {
@@ -12,6 +12,8 @@ export const StaffManagementPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedDept, setSelectedDept] = useState<string>('ALL');
+  const [selectedStatus, setSelectedStatus] = useState<'CURRENT' | 'ALL' | AccountStatus>('CURRENT');
+  const [removingEmployeeId, setRemovingEmployeeId] = useState<string | null>(null);
 
   // Modals
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
@@ -99,7 +101,7 @@ export const StaffManagementPage: React.FC = () => {
         role,
         supervisorEmployeeId: supervisorEmployeeId || undefined,
         paidLeaveBalance,
-        status: 'ACTIVE' as AccountStatus,
+        status: editingStaff?.status ?? 'ACTIVE',
       };
 
       if (editingStaff) {
@@ -123,10 +125,33 @@ export const StaffManagementPage: React.FC = () => {
     const newStatus: AccountStatus = s.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     try {
       await api.patch(`/staff/${s.employeeId}/status?status=${newStatus}`);
-      setFeedback({ message: `Account for ${s.fullName} set to ${newStatus}.`, type: 'success' });
+      setFeedback({
+        message: s.status === 'REMOVED'
+          ? `Access restored for ${s.fullName}.`
+          : `Account for ${s.fullName} set to ${newStatus}.`,
+        type: 'success',
+      });
       fetchStaff();
     } catch (err: any) {
       setFeedback({ message: err.response?.data?.message || 'Status toggle failed.', type: 'error' });
+    }
+  };
+
+  const handleRemoveStaff = async (s: User) => {
+    const confirmed = window.confirm(
+      `Remove ${s.fullName} from the staff directory? Their account and history will be archived, and you can restore access later.`,
+    );
+    if (!confirmed) return;
+
+    setRemovingEmployeeId(s.employeeId);
+    try {
+      await api.delete(`/staff/${s.employeeId}`);
+      setFeedback({ message: `${s.fullName} was removed. Their account history is preserved.`, type: 'success' });
+      await fetchStaff();
+    } catch (err: any) {
+      setFeedback({ message: err.response?.data?.message || 'Could not remove this staff account.', type: 'error' });
+    } finally {
+      setRemovingEmployeeId(null);
     }
   };
 
@@ -151,7 +176,9 @@ export const StaffManagementPage: React.FC = () => {
       s.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesDept = selectedDept === 'ALL' || s.department === selectedDept;
-    return matchesSearch && matchesDept;
+    const matchesStatus = selectedStatus === 'ALL'
+      || (selectedStatus === 'CURRENT' ? s.status !== 'REMOVED' : s.status === selectedStatus);
+    return matchesSearch && matchesDept && matchesStatus;
   });
 
   return (
@@ -208,8 +235,23 @@ export const StaffManagementPage: React.FC = () => {
           ))}
         </select>
 
+        <select
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value as 'CURRENT' | 'ALL' | AccountStatus)}
+          aria-label="Filter staff by account status"
+          className="w-full sm:w-44 text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-hidden"
+        >
+          <option value="CURRENT">Current staff</option>
+          <option value="ALL">All statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+          <option value="SUSPENDED">Suspended</option>
+          <option value="REMOVED">Removed</option>
+        </select>
+
         <button
           onClick={fetchStaff}
+          aria-label="Refresh staff directory"
           className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 self-end sm:self-center"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -245,7 +287,11 @@ export const StaffManagementPage: React.FC = () => {
                   </div>
 
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    s.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                    s.status === 'ACTIVE'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : s.status === 'REMOVED'
+                        ? 'bg-slate-100 text-slate-700'
+                        : 'bg-rose-100 text-rose-800'
                   }`}>
                     {s.status}
                   </span>
@@ -280,32 +326,49 @@ export const StaffManagementPage: React.FC = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-4 pt-2 flex items-center justify-between gap-2">
-                <button
-                  onClick={() => openEditModal(s)}
-                  className="flex-1 py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center"
-                >
-                  Edit
-                </button>
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
+                {s.status !== 'REMOVED' && (
+                  <>
+                    <button
+                      onClick={() => openEditModal(s)}
+                      className="min-h-9 rounded-xl border border-slate-200 bg-slate-50 px-2 text-slate-700 hover:bg-slate-100 font-bold text-[11px] text-center"
+                    >
+                      Edit
+                    </button>
 
-                <button
-                  onClick={() => setResetPwStaff(s)}
-                  className="py-1.5 px-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-[11px]"
-                  title="Reset Password"
-                >
-                  <Key className="w-3.5 h-3.5" />
-                </button>
+                    <button
+                      onClick={() => setResetPwStaff(s)}
+                      className="min-h-9 rounded-xl border border-slate-200 px-2 text-slate-600 hover:bg-slate-100 text-[11px]"
+                      title="Reset Password"
+                    >
+                      <Key className="inline w-3.5 h-3.5 mr-1" />
+                      Reset password
+                    </button>
+                  </>
+                )}
 
                 <button
                   onClick={() => handleToggleStatus(s)}
-                  className={`py-1.5 px-2.5 rounded-xl font-bold text-[11px] ${
+                  className={`min-h-9 rounded-xl px-2.5 font-bold text-[11px] ${
                     s.status === 'ACTIVE'
                       ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
                       : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
                   }`}
                 >
-                  {s.status === 'ACTIVE' ? 'Deactivate' : 'Reactivate'}
+                  {s.status === 'ACTIVE' ? 'Deactivate' : s.status === 'REMOVED' ? 'Restore access' : 'Reactivate'}
                 </button>
+
+                {s.status === 'INACTIVE' && (
+                  <button
+                    onClick={() => handleRemoveStaff(s)}
+                    disabled={removingEmployeeId === s.employeeId}
+                    className="min-h-9 rounded-xl border border-rose-200 bg-rose-50 px-2.5 font-bold text-[11px] text-rose-700 hover:bg-rose-100 disabled:cursor-wait disabled:opacity-60"
+                    title={`Remove ${s.fullName} (preserves history)`}
+                  >
+                    <Trash2 className="mr-1 inline h-3.5 w-3.5" />
+                    {removingEmployeeId === s.employeeId ? 'Removing…' : 'Remove'}
+                  </button>
+                )}
               </div>
 
             </div>
