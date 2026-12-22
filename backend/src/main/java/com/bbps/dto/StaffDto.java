@@ -37,6 +37,8 @@ public class StaffDto {
 
     private AccountStatus status;
 
+    private boolean archived;
+
     private Integer paidLeaveBalance;
 
     public StaffDto() {
@@ -144,6 +146,14 @@ public class StaffDto {
 
     public void setStatus(AccountStatus status) {
         this.status = status;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
     }
 
     public Integer getPaidLeaveBalance() {

@@ -33,6 +33,7 @@ public class StaffService {
 
     public List<StaffDto> getSupervisors() {
         return userRepository.findByRole(Role.ROLE_SUPERVISOR).stream()
+                .filter(user -> !user.isArchived())
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
@@ -83,7 +84,7 @@ public class StaffService {
     public StaffDto updateStaff(String employeeId, StaffDto dto) {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
-        if (user.getStatus() == AccountStatus.REMOVED || dto.getStatus() == AccountStatus.REMOVED) {
+        if (user.isArchived()) {
             throw new BadRequestException("Restore a removed staff account before editing it");
         }
 
@@ -117,10 +118,13 @@ public class StaffService {
     public StaffDto toggleStatus(String employeeId, AccountStatus newStatus) {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
-        if (newStatus == AccountStatus.REMOVED) {
-            throw new BadRequestException("Use the remove action to archive an inactive staff account");
+        if (user.isArchived() && newStatus != AccountStatus.ACTIVE) {
+            throw new BadRequestException("Restore a removed staff account by setting it to ACTIVE");
         }
         user.setStatus(newStatus);
+        if (newStatus == AccountStatus.ACTIVE) {
+            user.setArchived(false);
+        }
         return mapToDto(userRepository.save(user));
     }
 
@@ -128,10 +132,10 @@ public class StaffService {
     public void removeStaff(String employeeId) {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
-        if (user.getStatus() != AccountStatus.INACTIVE) {
+        if (user.getStatus() != AccountStatus.INACTIVE || user.isArchived()) {
             throw new BadRequestException("Only inactive staff accounts can be removed");
         }
-        user.setStatus(AccountStatus.REMOVED);
+        user.setArchived(true);
         user.invalidateTokens();
         userRepository.save(user);
     }
@@ -166,6 +170,7 @@ public class StaffService {
         dto.setSupervisorEmployeeId(user.getSupervisorEmployeeId());
         dto.setRole(user.getRole());
         dto.setStatus(user.getStatus());
+        dto.setArchived(user.isArchived());
         dto.setPaidLeaveBalance(user.getPaidLeaveBalance());
 
         if (user.getSupervisorEmployeeId() != null) {

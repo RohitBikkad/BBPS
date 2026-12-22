@@ -50,6 +50,9 @@ public class User {
     @Column(name = "account_status", nullable = false, length = 30)
     private AccountStatus status = AccountStatus.ACTIVE;
 
+    @Column(name = "archived")
+    private Boolean archived = false;
+
     @Column(name = "paid_leave_balance", nullable = false)
     private Integer paidLeaveBalance = 8;
 
@@ -177,6 +180,14 @@ public class User {
 
     public void setStatus(AccountStatus status) {
         this.status = status;
+    }
+
+    public boolean isArchived() {
+        return Boolean.TRUE.equals(archived);
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
     }
 
     public Integer getPaidLeaveBalance() {

@@ -1,5 +1,5 @@
 export type Role = 'ROLE_PRINCIPAL' | 'ROLE_SUPERVISOR' | 'ROLE_STAFF' | 'ROLE_PARENT';
-export type AccountStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'REMOVED';
+export type AccountStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 export type MarkedStatus = 'PRESENT' | 'ABSENT';
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type FinalAttendanceStatus = 'NOT_MARKED' | 'PENDING' | 'PRESENT' | 'ABSENT' | 'ON_LEAVE';
@@ -19,6 +19,7 @@ export interface User {
   supervisorName?: string;
   role: Role;
   status: AccountStatus;
+  archived?: boolean;
   paidLeaveBalance: number;
 }
 

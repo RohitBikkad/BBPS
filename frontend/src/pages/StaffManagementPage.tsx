@@ -6,13 +6,15 @@ import {
   XCircle, Key, RefreshCw, ChevronRight, Lock, Sparkles, Trash2
 } from 'lucide-react';
 
+type StaffStatusFilter = 'CURRENT' | 'ALL' | 'REMOVED' | AccountStatus;
+
 export const StaffManagementPage: React.FC = () => {
   const [staffList, setStaffList] = useState<User[]>([]);
   const [supervisors, setSupervisors] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedDept, setSelectedDept] = useState<string>('ALL');
-  const [selectedStatus, setSelectedStatus] = useState<'CURRENT' | 'ALL' | AccountStatus>('CURRENT');
+  const [selectedStatus, setSelectedStatus] = useState<StaffStatusFilter>('CURRENT');
   const [removingEmployeeId, setRemovingEmployeeId] = useState<string | null>(null);
 
   // Modals
@@ -122,11 +124,11 @@ export const StaffManagementPage: React.FC = () => {
   };
 
   const handleToggleStatus = async (s: User) => {
-    const newStatus: AccountStatus = s.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    const newStatus: AccountStatus = s.status === 'ACTIVE' && !s.archived ? 'INACTIVE' : 'ACTIVE';
     try {
       await api.patch(`/staff/${s.employeeId}/status?status=${newStatus}`);
       setFeedback({
-        message: s.status === 'REMOVED'
+        message: s.archived
           ? `Access restored for ${s.fullName}.`
           : `Account for ${s.fullName} set to ${newStatus}.`,
         type: 'success',
@@ -177,7 +179,9 @@ export const StaffManagementPage: React.FC = () => {
       s.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesDept = selectedDept === 'ALL' || s.department === selectedDept;
     const matchesStatus = selectedStatus === 'ALL'
-      || (selectedStatus === 'CURRENT' ? s.status !== 'REMOVED' : s.status === selectedStatus);
+      || (selectedStatus === 'CURRENT' ? !s.archived
+        : selectedStatus === 'REMOVED' ? s.archived === true
+          : !s.archived && s.status === selectedStatus);
     return matchesSearch && matchesDept && matchesStatus;
   });
 
@@ -237,7 +241,7 @@ export const StaffManagementPage: React.FC = () => {
 
         <select
           value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value as 'CURRENT' | 'ALL' | AccountStatus)}
+          onChange={(e) => setSelectedStatus(e.target.value as StaffStatusFilter)}
           aria-label="Filter staff by account status"
           className="w-full sm:w-44 text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-hidden"
         >
@@ -287,13 +291,13 @@ export const StaffManagementPage: React.FC = () => {
                   </div>
 
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    s.status === 'ACTIVE'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : s.status === 'REMOVED'
-                        ? 'bg-slate-100 text-slate-700'
+                    s.archived
+                      ? 'bg-slate-100 text-slate-700'
+                      : s.status === 'ACTIVE'
+                        ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-rose-100 text-rose-800'
                   }`}>
-                    {s.status}
+                    {s.archived ? 'REMOVED' : s.status}
                   </span>
                 </div>
 
@@ -327,7 +331,7 @@ export const StaffManagementPage: React.FC = () => {
 
               {/* Action Buttons */}
               <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
-                {s.status !== 'REMOVED' && (
+                {!s.archived && (
                   <>
                     <button
                       onClick={() => openEditModal(s)}
@@ -350,15 +354,15 @@ export const StaffManagementPage: React.FC = () => {
                 <button
                   onClick={() => handleToggleStatus(s)}
                   className={`min-h-9 rounded-xl px-2.5 font-bold text-[11px] ${
-                    s.status === 'ACTIVE'
+                    s.status === 'ACTIVE' && !s.archived
                       ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
                       : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
                   }`}
                 >
-                  {s.status === 'ACTIVE' ? 'Deactivate' : s.status === 'REMOVED' ? 'Restore access' : 'Reactivate'}
+                  {s.archived ? 'Restore access' : s.status === 'ACTIVE' ? 'Deactivate' : 'Reactivate'}
                 </button>
 
-                {s.status === 'INACTIVE' && (
+                {s.status === 'INACTIVE' && !s.archived && (
                   <button
                     onClick={() => handleRemoveStaff(s)}
                     disabled={removingEmployeeId === s.employeeId}
