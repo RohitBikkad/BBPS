@@ -45,17 +45,28 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    public String generateTokenForUsername(String username, String role) {
+    public String generateTokenForUsername(String username, String role, int tokenVersion) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
                 .subject(username)
                 .claim("roles", role)
+                .claim("tokenVersion", tokenVersion)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key)
                 .compact();
+    }
+
+    public int getTokenVersionFromJwt(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        Number tokenVersion = claims.get("tokenVersion", Number.class);
+        return tokenVersion == null ? 0 : tokenVersion.intValue();
     }
 
     public String getUsernameFromJwt(String token) {

@@ -77,7 +77,8 @@ public class AuthController {
         }
 
         // Generate token directly without redundant second database lookup
-        String jwt = tokenProvider.generateTokenForUsername(user.getEmployeeId(), user.getRole().name());
+        String jwt = tokenProvider.generateTokenForUsername(
+                user.getEmployeeId(), user.getRole().name(), user.getTokenVersion());
 
         List<SimpleGrantedAuthority> authorities = Collections.singletonList(
                 new SimpleGrantedAuthority(user.getRole().name())
@@ -131,6 +132,7 @@ public class AuthController {
             throw new BadRequestException("Current password is incorrect");
         }
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.invalidateTokens();
         userRepository.save(user);
         log.info("Password changed by user employeeId={}", user.getEmployeeId());
         return ResponseEntity.ok(Map.of("message", "Password changed successfully."));

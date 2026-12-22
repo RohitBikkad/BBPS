@@ -8,7 +8,7 @@ interface ProfileModalProps {
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, logout } = useAuth();
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [mobileNumber, setMobileNumber] = useState(user?.mobileNumber ?? '');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -48,10 +48,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
     setSavingPassword(true);
     try {
       const response = await api.post('/auth/change-password', { currentPassword, newPassword });
-      setPasswordMessage(response.data.message || 'Password changed successfully.');
+      setPasswordMessage(response.data.message || 'Password changed. Please sign in again.');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      window.setTimeout(() => {
+        onClose();
+        logout();
+      }, 1500);
     } catch (error: any) {
       setPasswordError(error.response?.data?.message || 'Could not change your password.');
     } finally {
@@ -113,6 +117,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
               <div className="min-w-0">
                 <span className="text-xs font-semibold text-slate-600">Email</span>
                 <p className="mt-1 truncate rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-500">{user?.email}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <span className="text-xs font-semibold text-slate-600">Role</span>
+                <p className="mt-1 truncate rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-500">{user?.role?.replace('ROLE_', '')}</p>
+              </div>
+              <div className="min-w-0">
+                <span className="text-xs font-semibold text-slate-600">Department</span>
+                <p className="mt-1 truncate rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-500">{user?.department || '—'}</p>
               </div>
             </div>
             {profileMessage && <p role="status" className={messageClass}><CheckCircle2 className="h-4 w-4 shrink-0" />{profileMessage}</p>}

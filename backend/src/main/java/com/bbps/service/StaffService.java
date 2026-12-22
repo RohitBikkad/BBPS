@@ -100,6 +100,7 @@ public class StaffService {
         }
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
+            user.invalidateTokens();
         }
 
         User updated = userRepository.save(user);
@@ -127,6 +128,7 @@ public class StaffService {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
         user.setPassword(passwordEncoder.encode(newPassword));
+        user.invalidateTokens();
         userRepository.save(user);
     }
 

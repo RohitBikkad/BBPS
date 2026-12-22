@@ -41,12 +41,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String username = tokenProvider.getUsernameFromJwt(jwt);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                if (userDetails instanceof VersionedUserDetails versionedUser
+                        && tokenProvider.getTokenVersionFromJwt(jwt) == versionedUser.getTokenVersion()) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-                MDC.put("userId", username);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    MDC.put("userId", username);
+                } else {
+                    log.warn("Rejected revoked JWT token for {} {}", request.getMethod(), request.getRequestURI());
+                }
             } else if (StringUtils.hasText(jwt)) {
                 log.warn("Rejected invalid or expired JWT token for {} {}", request.getMethod(), request.getRequestURI());
             }
