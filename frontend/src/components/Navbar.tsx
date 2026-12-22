@@ -72,14 +72,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   return (
     <>
     <header className="safe-area-header sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 max-[360px]:px-1 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
           {/* Logo & School Name */}
-          <div className="flex items-center space-x-2.5 cursor-pointer shrink-0" onClick={() => setActiveTab('dashboard')}>
-            <img src="/logo.png" alt="Logo" className="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full border border-slate-200 shadow-xs" />
-            <div className="leading-tight">
-              <span className="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base block">
+          <div className="flex min-w-0 items-center space-x-1.5 max-[360px]:space-x-1 sm:space-x-2.5 cursor-pointer" onClick={() => setActiveTab('dashboard')}>
+            <img src="/logo.png" alt="Logo" className="w-9 h-9 shrink-0 sm:w-10 sm:h-10 object-contain rounded-full border border-slate-200 shadow-xs" />
+            <div className="min-w-0 leading-tight">
+              <span className="font-extrabold text-slate-900 tracking-tight text-xs sm:text-base block">
                 Bluebell Blossom
               </span>
               <span className="text-[10px] text-purple-700 font-semibold tracking-wide uppercase block">
@@ -228,12 +228,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
           </nav>
 
           {/* Right Header items */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="flex items-center gap-1 max-[360px]:gap-0.5 sm:gap-2">
             
             {/* User Role Badge (Read-only) */}
-            <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 border border-slate-200">
+            <div className="flex items-center space-x-1.5 px-1.5 max-[360px]:px-0.5 sm:px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 border border-slate-200">
               <span className="hidden sm:inline text-slate-500 font-medium">Role:</span>
-              <span className={`px-2 py-0.5 rounded-full border text-[11px] ${roleInfo.color}`}>
+              <span className={`px-1 max-[360px]:px-0.5 sm:px-2 py-0.5 rounded-full border text-[11px] ${roleInfo.color}`}>
                 {role === 'ROLE_PRINCIPAL' ? 'Principal' : role === 'ROLE_SUPERVISOR' ? 'Supervisor' : role === 'ROLE_PARENT' ? 'Parent' : 'Staff'}
               </span>
             </div>
@@ -242,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
             <div className="relative">
               <button
                 onClick={handleOpenNotifications}
-                className="relative p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full p-0 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                 aria-label="Notifications"
               >
                 <Bell className="w-5 h-5" />
@@ -290,7 +290,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
             </div>
 
             {/* User Profile Pill / Logout */}
-            <div className="flex items-center space-x-2 pl-2 border-l border-slate-200">
+            <div className="h-6 border-l border-slate-200" aria-hidden="true" />
+            <div className="flex items-center gap-1 max-[360px]:gap-0.5 sm:gap-2">
               <div className="hidden lg:block text-right">
                 <div className="text-xs font-semibold text-slate-800 leading-tight">{user?.fullName}</div>
                 <div className="text-[10px] text-slate-500">{user?.employeeId} • {user?.department}</div>
@@ -299,7 +300,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 onClick={() => setShowProfile(true)}
                 title="My profile"
                 aria-label="My profile"
-                className="p-2 rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-0 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
               >
                 <User className="w-4 h-4" />
               </button>
