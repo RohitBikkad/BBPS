@@ -167,15 +167,6 @@ export const LoginPage: React.FC = () => {
           </div>
           )}
 
-          <div className="relative mb-5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center text-[11px] font-bold uppercase tracking-wider">
-              <span className="bg-white px-3 text-slate-400">Or Sign In With Credentials</span>
-            </div>
-          </div>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             
             {/* Employee ID / Email */}

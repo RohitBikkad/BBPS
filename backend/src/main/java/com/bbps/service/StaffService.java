@@ -83,6 +83,9 @@ public class StaffService {
     public StaffDto updateStaff(String employeeId, StaffDto dto) {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
+        if (user.getStatus() == AccountStatus.REMOVED || dto.getStatus() == AccountStatus.REMOVED) {
+            throw new BadRequestException("Restore a removed staff account before editing it");
+        }
 
         user.setFullName(dto.getFullName());
         user.setMobileNumber(dto.getMobileNumber());
@@ -114,8 +117,23 @@ public class StaffService {
     public StaffDto toggleStatus(String employeeId, AccountStatus newStatus) {
         User user = userRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
+        if (newStatus == AccountStatus.REMOVED) {
+            throw new BadRequestException("Use the remove action to archive an inactive staff account");
+        }
         user.setStatus(newStatus);
         return mapToDto(userRepository.save(user));
+    }
+
+    @Transactional
+    public void removeStaff(String employeeId) {
+        User user = userRepository.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Staff not found with ID: " + employeeId));
+        if (user.getStatus() != AccountStatus.INACTIVE) {
+            throw new BadRequestException("Only inactive staff accounts can be removed");
+        }
+        user.setStatus(AccountStatus.REMOVED);
+        user.invalidateTokens();
+        userRepository.save(user);
     }
 
     @Transactional

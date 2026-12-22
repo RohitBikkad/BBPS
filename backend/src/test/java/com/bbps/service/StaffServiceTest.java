@@ -13,11 +13,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 class StaffServiceTest {
@@ -62,5 +65,60 @@ class StaffServiceTest {
 
         verify(passwordEncoder).encode("unique-pass-1");
         verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void removeStaffArchivesInactiveAccountAndInvalidatesTokens() {
+        User user = new User();
+        user.setEmployeeId("EMP100");
+        user.setStatus(AccountStatus.INACTIVE);
+        user.setTokenVersion(3);
+        when(userRepository.findByEmployeeId("EMP100")).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        staffService.removeStaff("EMP100");
+
+        assertEquals(AccountStatus.REMOVED, user.getStatus());
+        assertEquals(4, user.getTokenVersion());
+        verify(userRepository).save(user);
+        verify(userRepository, never()).delete(any(User.class));
+    }
+
+    @Test
+    void removeStaffRejectsAccountsThatAreNotInactive() {
+        User user = new User();
+        user.setEmployeeId("EMP100");
+        user.setStatus(AccountStatus.ACTIVE);
+        when(userRepository.findByEmployeeId("EMP100")).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class, () -> staffService.removeStaff("EMP100"));
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void statusEndpointCannotSetRemovedDirectly() {
+        User user = new User();
+        user.setEmployeeId("EMP100");
+        when(userRepository.findByEmployeeId("EMP100")).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class,
+                () -> staffService.toggleStatus("EMP100", AccountStatus.REMOVED));
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void toggleStatusRestoresRemovedAccount() {
+        User user = new User();
+        user.setEmployeeId("EMP100");
+        user.setStatus(AccountStatus.REMOVED);
+        when(userRepository.findByEmployeeId("EMP100")).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        staffService.toggleStatus("EMP100", AccountStatus.ACTIVE);
+
+        assertEquals(AccountStatus.ACTIVE, user.getStatus());
+        verify(userRepository).save(user);
     }
 }
