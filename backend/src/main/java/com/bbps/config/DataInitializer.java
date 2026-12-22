@@ -54,7 +54,7 @@ public class DataInitializer implements CommandLineRunner {
                            StudentFeeRecordRepository feeRepository,
                            PackTomorrowReminderRepository reminderRepository,
                            JdbcTemplate jdbcTemplate,
-                           @Value("${app.seed-demo-data:true}") boolean seedDemoData) {
+                           @Value("${app.seed-demo-data:false}") boolean seedDemoData) {
         this.userRepository = userRepository;
         this.attendanceRepository = attendanceRepository;
         this.auditRepository = auditRepository;

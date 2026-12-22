@@ -44,9 +44,11 @@ Production-ready, responsive, mobile-first web application designed for school s
 
 ---
 
-## 🚀 Live Demo Credentials
+## 🧪 Local Demo Credentials
 
-| Role | Name & Designation | Employee ID / Email | Password |
+These shared demo accounts are for local development only. Demo data seeding is disabled by default; set `APP_SEED_DEMO_DATA=true` in a local backend environment to create them. Do not enable demo seeding on a publicly accessible deployment.
+
+| Role | Name & Designation | Employee ID / Email | Local Demo Password |
 |---|---|---|---|
 | **Pre-Primary Parent** | Mr. Vikram Sharma (Aarav's Dad • Nursery Butterflies) | `PAR001` / `parent1@bbps.edu` | `admin123` |
 | **Pre-Primary Parent** | Mrs. Priya Verma (Ananya's Mom • KG Dolphins) | `PAR002` / `parent2@bbps.edu` | `admin123` |
@@ -88,7 +90,7 @@ The backend connects to Supabase as a standard PostgreSQL database; the schema i
    In Render, set the password as a secret environment variable on the backend service. Do not commit it to the repository or send it in chat.
 3. Restart/redeploy the backend. Hibernate creates or updates the tables. The demo-data initializer is disabled above so default demo accounts are not added to a production database.
 
-For local development, `APP_SEED_DEMO_DATA` defaults to `true` to preserve the built-in demo data.
+For local development, explicitly set `APP_SEED_DEMO_DATA=true` to create the built-in demo accounts. Seeding is disabled by default.
 If the direct host is unreachable from the backend's network, use the Supabase Session pooler connection details instead, keeping `sslmode=require`.
 
 ---

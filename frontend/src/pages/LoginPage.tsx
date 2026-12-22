@@ -81,6 +81,7 @@ export const LoginPage: React.FC = () => {
           )}
 
           {/* Quick Demo / Dummy Logins Section FIRST */}
+          {import.meta.env.DEV && (
           <div className="mb-6 pb-5 border-b border-slate-100">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 text-center mb-3">
               Fast 1-Click Demo Sign-In
@@ -164,6 +165,7 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
 
           <div className="relative mb-5">
             <div className="absolute inset-0 flex items-center">
