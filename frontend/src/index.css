@@ -9,6 +9,10 @@
   }
 }
 
+.safe-area-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

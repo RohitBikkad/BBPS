@@ -27,14 +27,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         boolean enabled = user.getStatus() == AccountStatus.ACTIVE;
 
-        return new org.springframework.security.core.userdetails.User(
+        return new VersionedUserDetails(
                 user.getEmployeeId(),
                 user.getPassword(),
                 enabled,
-                true,
-                true,
-                true,
-                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name()))
+                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name())),
+                user.getTokenVersion()
         );
     }
 }

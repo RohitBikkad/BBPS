@@ -16,7 +16,7 @@ services:
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
         value: update
       - key: APP_SEED_DEMO_DATA
-        value: true
+        value: false
 
   # 2. React + Vite Frontend Static Site
   - type: web

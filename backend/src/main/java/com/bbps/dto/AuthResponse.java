@@ -2,6 +2,7 @@ package com.bbps.dto;
 
 import com.bbps.model.AccountStatus;
 import com.bbps.model.Role;
+import java.time.LocalDate;
 
 public class AuthResponse {
     private String token;
@@ -14,6 +15,8 @@ public class AuthResponse {
     private AccountStatus status;
     private String department;
     private String designation;
+    private String mobileNumber;
+    private LocalDate joiningDate;
     private String supervisorEmployeeId;
     private Integer paidLeaveBalance;
 
@@ -22,7 +25,8 @@ public class AuthResponse {
 
     public AuthResponse(String token, Long id, String employeeId, String fullName, String email,
                         Role role, AccountStatus status, String department, String designation,
-                        String supervisorEmployeeId, Integer paidLeaveBalance) {
+                        String mobileNumber, LocalDate joiningDate, String supervisorEmployeeId,
+                        Integer paidLeaveBalance) {
         this.token = token;
         this.id = id;
         this.employeeId = employeeId;
@@ -32,6 +36,8 @@ public class AuthResponse {
         this.status = status;
         this.department = department;
         this.designation = designation;
+        this.mobileNumber = mobileNumber;
+        this.joiningDate = joiningDate;
         this.supervisorEmployeeId = supervisorEmployeeId;
         this.paidLeaveBalance = paidLeaveBalance;
     }
@@ -114,6 +120,22 @@ public class AuthResponse {
 
     public void setDesignation(String designation) {
         this.designation = designation;
+    }
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
+
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
+    }
+
+    public LocalDate getJoiningDate() {
+        return joiningDate;
+    }
+
+    public void setJoiningDate(LocalDate joiningDate) {
+        this.joiningDate = joiningDate;
     }
 
     public String getSupervisorEmployeeId() {

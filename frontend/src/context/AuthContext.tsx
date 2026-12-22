@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../api/client';
-import { AuthResponse, User, Role } from '../types';
+import { AuthResponse, ProfileUpdate, User, Role } from '../types';
 
 interface AuthContextType {
   user: User | null;
@@ -11,9 +11,25 @@ interface AuthContextType {
   login: (username: string, password: string) => Promise<AuthResponse>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
+  updateProfile: (profile: ProfileUpdate) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const toUser = (authData: AuthResponse): User => ({
+  id: authData.id,
+  employeeId: authData.employeeId,
+  fullName: authData.fullName,
+  email: authData.email,
+  mobileNumber: authData.mobileNumber,
+  joiningDate: authData.joiningDate,
+  role: authData.role,
+  status: authData.status,
+  department: authData.department,
+  designation: authData.designation,
+  supervisorEmployeeId: authData.supervisorEmployeeId,
+  paidLeaveBalance: authData.paidLeaveBalance,
+});
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -21,15 +37,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('bbps_user');
-    if (savedUser && token) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
-        console.error(e);
-      }
+    let active = true;
+    if (!token) {
+      setUser(null);
+      setIsLoading(false);
+      return;
     }
-    setIsLoading(false);
+
+    api.get<AuthResponse>('/auth/me')
+      .then((res) => {
+        if (active) setUser(toUser(res.data));
+      })
+      .catch(() => {
+        localStorage.removeItem('bbps_token');
+        if (active) {
+          setToken(null);
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   const login = async (username: string, password: string): Promise<AuthResponse> => {
@@ -37,20 +69,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const authData = res.data;
     localStorage.setItem('bbps_token', authData.token);
 
-    const userObj: User = {
-      id: authData.id,
-      employeeId: authData.employeeId,
-      fullName: authData.fullName,
-      email: authData.email,
-      role: authData.role,
-      status: authData.status,
-      department: authData.department,
-      designation: authData.designation,
-      supervisorEmployeeId: authData.supervisorEmployeeId,
-      paidLeaveBalance: authData.paidLeaveBalance,
-    };
+    const userObj = toUser(authData);
 
-    localStorage.setItem('bbps_user', JSON.stringify(userObj));
     setToken(authData.token);
     setUser(userObj);
     return authData;
@@ -67,23 +87,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.get<AuthResponse>('/auth/me');
       const authData = res.data;
-      const userObj: User = {
-        id: authData.id,
-        employeeId: authData.employeeId,
-        fullName: authData.fullName,
-        email: authData.email,
-        role: authData.role,
-        status: authData.status,
-        department: authData.department,
-        designation: authData.designation,
-        supervisorEmployeeId: authData.supervisorEmployeeId,
-        paidLeaveBalance: authData.paidLeaveBalance,
-      };
-      localStorage.setItem('bbps_user', JSON.stringify(userObj));
+      const userObj = toUser(authData);
       setUser(userObj);
     } catch (e) {
       console.error('Failed to refresh profile', e);
     }
+  };
+
+  const updateProfile = async (profile: ProfileUpdate) => {
+    const res = await api.put<AuthResponse>('/auth/me', profile);
+    const userObj = toUser(res.data);
+    setUser(userObj);
   };
 
   return (
@@ -97,6 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         logout,
         refreshProfile,
+        updateProfile,
       }}
     >
       {children}

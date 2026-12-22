@@ -29,12 +29,19 @@ export interface AuthResponse {
   employeeId: string;
   fullName: string;
   email: string;
+  mobileNumber?: string;
+  joiningDate?: string;
   role: Role;
   status: AccountStatus;
   department?: string;
   designation?: string;
   supervisorEmployeeId?: string;
   paidLeaveBalance: number;
+}
+
+export interface ProfileUpdate {
+  fullName: string;
+  mobileNumber?: string;
 }
 
 export interface AttendanceRecord {

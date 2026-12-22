@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { School, Lock, User, AlertCircle, ArrowRight, KeyRound, CheckCircle2, Clock } from 'lucide-react';
+import { School, Lock, User, AlertCircle, ArrowRight, KeyRound, Clock } from 'lucide-react';
 import api from '../api/client';
 
 export const LoginPage: React.FC = () => {
@@ -18,11 +18,6 @@ export const LoginPage: React.FC = () => {
 
   // Forgot password modal state
   const [showForgot, setShowForgot] = useState<boolean>(false);
-  const [forgotIdentifier, setForgotIdentifier] = useState<string>('');
-  const [newPassword, setNewPassword] = useState<string>('');
-  const [forgotLoading, setForgotLoading] = useState<boolean>(false);
-  const [forgotMessage, setForgotMessage] = useState<string | null>(null);
-  const [forgotError, setForgotError] = useState<string | null>(null);
 
   const performLogin = async (userVal: string, passVal: string) => {
     setLoading(true);
@@ -53,29 +48,6 @@ export const LoginPage: React.FC = () => {
     setUsername(u);
     setPassword(p);
     performLogin(u, p);
-  };
-
-  const handleForgotSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setForgotLoading(true);
-    setForgotError(null);
-    setForgotMessage(null);
-    try {
-      const res = await api.post('/auth/forgot-password', {
-        identifier: forgotIdentifier.trim(),
-        newPassword: newPassword.trim(),
-      });
-      setForgotMessage(res.data.message || 'Password reset successfully');
-      setTimeout(() => {
-        setShowForgot(false);
-        setPassword(newPassword);
-        setUsername(forgotIdentifier);
-      }, 1500);
-    } catch (err: any) {
-      setForgotError(err.response?.data?.message || 'Password reset failed');
-    } finally {
-      setForgotLoading(false);
-    }
   };
 
   return (
@@ -109,6 +81,7 @@ export const LoginPage: React.FC = () => {
           )}
 
           {/* Quick Demo / Dummy Logins Section FIRST */}
+          {import.meta.env.DEV && (
           <div className="mb-6 pb-5 border-b border-slate-100">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 text-center mb-3">
               Fast 1-Click Demo Sign-In
@@ -192,6 +165,7 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
 
           <div className="relative mb-5">
             <div className="absolute inset-0 flex items-center">
@@ -283,66 +257,20 @@ export const LoginPage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center space-x-2 text-slate-800 font-bold text-base mb-1">
               <KeyRound className="w-5 h-5 text-emerald-600" />
-              <span>Reset Password</span>
+              <span>Forgot Password?</span>
             </div>
-            <p className="text-xs text-slate-500 mb-4">Enter your employee ID or registered email along with your new password.</p>
-
-            {forgotMessage && (
-              <div className="mb-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                <span>{forgotMessage}</span>
-              </div>
-            )}
-
-            {forgotError && (
-              <div className="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
-                {forgotError}
-              </div>
-            )}
-
-            <form onSubmit={handleForgotSubmit} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">Employee ID or Email</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. staff1@bbps.edu or EMP004"
-                  value={forgotIdentifier}
-                  onChange={(e) => setForgotIdentifier(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">New Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  placeholder="Min 6 characters"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div className="flex space-x-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowForgot(false)}
-                  className="flex-1 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={forgotLoading}
-                  className="flex-1 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60"
-                >
-                  {forgotLoading ? 'Updating...' : 'Reset'}
-                </button>
-              </div>
-            </form>
+            <p className="mt-3 mb-5 text-sm leading-relaxed text-slate-600">
+              For security, password recovery must be handled by the school administrator. Please contact them to reset your access. Once signed in, you can change your password from <strong>My Profile</strong>.
+            </p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowForgot(false)}
+                className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
