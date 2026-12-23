@@ -4,6 +4,7 @@ import { Bell, LogOut, User, School, CheckCircle2 } from 'lucide-react';
 import api from '../api/client';
 import { NotificationItem, Role } from '../types';
 import { ProfileModal } from './ProfileModal';
+import { InstallAppButton } from './InstallAppButton';
 
 interface NavbarProps {
   activeTab: string;
@@ -237,6 +238,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 {role === 'ROLE_PRINCIPAL' ? 'Principal' : role === 'ROLE_SUPERVISOR' ? 'Supervisor' : role === 'ROLE_PARENT' ? 'Parent' : 'Staff'}
               </span>
             </div>
+
+            <InstallAppButton compact />
 
             {/* Notification Bell */}
             <div className="relative">
