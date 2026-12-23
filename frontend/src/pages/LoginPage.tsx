@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { School, Lock, User, AlertCircle, ArrowRight, KeyRound, Clock } from 'lucide-react';
 import api from '../api/client';
+import { InstallAppButton } from '../components/InstallAppButton';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -166,6 +167,8 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
           )}
+
+          <InstallAppButton />
 
           <form onSubmit={handleSubmit} className="space-y-4">
             
